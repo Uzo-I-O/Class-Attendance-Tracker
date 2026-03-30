@@ -19,4 +19,32 @@ export class CourseController {
             }
         }
     }
+
+    async getAllCourses(req: Request, res: Response) {
+        const courses = await this.courseService.getAllCourses();
+        res.status(200).json(courses);
+    }
+
+    async getStudentCourses(req: Request, res: Response) {
+        const studentId = req.user!.id;
+        const enrollments = await this.courseService.getStudentCourses(studentId);
+        res.status(200).json(enrollments);
+    }
+
+    async enrollCourse(req: Request, res: Response) {
+        if (req.user?.role !== "STUDENT") {
+            res.status(403).json({message: "Only students can enroll"});
+        }
+        const {courseId} = req.body;
+        const enroll = await this.courseService.enrollStudent(req.user!.id, courseId);
+        res.status(201).json(enroll);
+    }
+
+    async withdrawCourse(req: Request, res: Response) {
+        const studentId = req.user!.id;
+        const {courseId} = req.params;
+        if (typeof courseId !== "string" || !courseId) return res.status(400).json({ message: "Invalid courseId" });
+        await this.courseService.withdrawStudent(studentId, courseId);
+        res.status(204).send();
+    }
 }

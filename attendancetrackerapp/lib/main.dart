@@ -3,6 +3,8 @@ import 'package:attendancetrackerapp/core/api/api_client.dart';
 import 'package:attendancetrackerapp/features/auth/auth_api.dart';
 import 'package:attendancetrackerapp/features/auth/auth_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_storage.dart';
+import 'package:attendancetrackerapp/features/course/course_api.dart';
+import 'package:attendancetrackerapp/features/course/course_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -21,10 +23,28 @@ void main() async {
   await authProvider.restoreSession();
 
   runApp(
-    ChangeNotifierProvider.value(
-      value: authProvider,
+    MultiProvider(
+      providers: [
+        // Make apiClient available to other providers via context
+        Provider<ApiClient>.value(value: apiClient),
+
+        // Provide the already-initialized authProvider
+        ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+
+        // Add the CourseProvider
+        ChangeNotifierProxyProvider<AuthProvider, CourseProvider>(
+          create: (context) => CourseProvider(
+            courseApi: CourseApi(context.read<ApiClient>()), 
+            authProvider: context.read<AuthProvider>()), 
+          update: (context, auth, previous) {
+            // This ensures that if AuthProvider changes (login/logout), 
+            // CourseProvider gets the updated auth reference.
+            return CourseProvider(courseApi: CourseApi(context.read<ApiClient>()), authProvider: auth);
+          }
+        )
+      ],
       child: const MainApp(),
-    )
+    ),
   );
 }
 

@@ -16,4 +16,9 @@ courseRouter.post('/',
     courseController.createCourse.bind(courseController)
 );
 
+courseRouter.get('/all', authMiddleware, courseController.getAllCourses.bind(courseController));
+courseRouter.get('/enrolled', authMiddleware, roleMiddleware(Role.STUDENT), courseController.getStudentCourses.bind(courseController));
+courseRouter.post('/enroll', authMiddleware, roleMiddleware(Role.STUDENT), courseController.enrollCourse.bind(courseController));
+courseRouter.delete('/:courseId/enroll', authMiddleware, roleMiddleware(Role.STUDENT), courseController.withdrawCourse.bind(courseController));
+
 export default courseRouter;

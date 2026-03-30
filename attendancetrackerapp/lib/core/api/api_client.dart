@@ -70,4 +70,7 @@ class ApiClient {
     return _request('POST', path, body: body);
   }
 
+  Future<dynamic> delete(String path) {
+    return _request('DELETE', path);
+  }
 }

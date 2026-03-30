@@ -21,6 +21,7 @@ model User {
   email     String?  @unique
   password  String
   courses   Course[] @relation("LecturerCourses")
+  enrollment  CourseEnrollment[]
 }
 
 model Course {
@@ -29,6 +30,7 @@ model Course {
   courseName  String
   lecturerId  String
   lecturer    User   @relation("LecturerCourses", fields: [lecturerId], references: [id])
+  enrollment  CourseEnrollment[]
 }
 
 model AttendanceSession {
@@ -50,6 +52,17 @@ model AttendanceRecord {
   createdAt  DateTime @default(now())
   distance   Float
   flagged    Boolean
+}
+
+model CourseEnrollment {
+  id         String   @id @default(uuid())
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id])
+  studentId  String
+  student    User     @relation(fields: [studentId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([courseId, studentId])
 }
 
 enum Role {

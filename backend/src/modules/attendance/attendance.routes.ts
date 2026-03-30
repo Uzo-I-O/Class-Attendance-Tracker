@@ -13,6 +13,6 @@ const attendanceController = new AttendanceController(attendanceService);
 attendanceRouter.post('/session', authMiddleware, roleMiddleware(Role.LECTURER), attendanceController.makeSession.bind(attendanceController));
 attendanceRouter.post('/mark', authMiddleware, roleMiddleware(Role.STUDENT), attendanceController.enterAttendance.bind(attendanceController));
 
-attendanceRouter.get('/$courseId/session/active', authMiddleware, attendanceController.getSession.bind(attendanceController));
+attendanceRouter.get('/:courseId/session/active', authMiddleware, attendanceController.getSession.bind(attendanceController));
 
 export default attendanceRouter;
