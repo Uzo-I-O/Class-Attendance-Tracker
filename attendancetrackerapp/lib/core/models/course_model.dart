@@ -3,15 +3,17 @@ class Course{
   final String courseCode;
   final String courseName;
   final String lecturerId;
+  final String? lecturerName;
 
-  Course({required this.id, required this.courseCode, required this.courseName, required this.lecturerId});
+  Course({required this.id, required this.courseCode, required this.courseName, required this.lecturerId, this.lecturerName});
 
   factory Course.fromJson(Map<String, dynamic> json) {
     return Course(
       id: json['id'],
       courseCode: json['courseCode'],
       courseName: json['courseName'],
-      lecturerId: json['lecturerId']
+      lecturerId: json['lecturerId'],
+      lecturerName: json['lecturerName'] as String?
     );
   }
 }

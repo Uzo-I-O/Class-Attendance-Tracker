@@ -10,7 +10,9 @@ export interface AuthRequest extends Request {
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
-    throw createHttpError(401, 'Missing or invalid token');
+    // throw createHttpError(401, 'Missing or invalid token');
+        return res.status(401).json({ error: 'Missing or invalid token' });
+
   }
 
   try {
@@ -19,6 +21,8 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     req.user = verifyToken(token);
     next();
   } catch {
-    throw createHttpError(401, 'Invalid token');
+    // throw createHttpError(401, 'Invalid token');
+        return res.status(401).json({ error: 'Invalid token' });
+
   }
 }

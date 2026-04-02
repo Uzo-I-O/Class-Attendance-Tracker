@@ -1,7 +1,7 @@
 import 'package:attendancetrackerapp/features/auth/auth_navigator.dart';
 import 'package:attendancetrackerapp/features/auth/auth_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_state.dart';
-import 'package:attendancetrackerapp/features/auth/screens/auth_errorscreen.dart';
+import 'package:attendancetrackerapp/features/auth/ui/auth_errorscreen.dart';
 import 'package:attendancetrackerapp/features/lecturer/lecturer_navigator.dart';
 import 'package:attendancetrackerapp/features/student/student_navigator.dart';
 import 'package:flutter/material.dart';

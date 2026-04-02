@@ -5,7 +5,7 @@ export class CourseService {
 //   private prisma: PrismaClient;
 
   constructor(private readonly prisma: PrismaClient) {
-    this.prisma = new PrismaClient(undefined as any);
+    // this.prisma = new PrismaClient(undefined as any);
   }
 
   async createCourse(lecturerId: string, data: CreateCourseInput) {
@@ -19,34 +19,42 @@ export class CourseService {
     }
 
     const course = await this.prisma.course.create({
-        data: { courseCode, courseName, lecturerId}
+        data: { courseCode, courseName, lecturerId},
+        include: {
+          lecturer: {
+            select: {name: true}
+          }
+        }
     });
     return {
         id: course.id,
         courseCode: course.courseCode,
         courseName: course.courseName,
+        lecturerName: course.lecturer.name
     };
   }
 
   async getAllCourses(): Promise<CourseDTO[]> {
-    const courses = await this.prisma.course.findMany({ include: {lecturer: true}});
+    const courses = await this.prisma.course.findMany({ include: {lecturer: {select: {name: true}}}});
 
     return courses.map(c => ({
       id: c.id,
       courseCode: c.courseCode,
       courseName: c.courseName,
-      lecturerId: c.lecturerId
+      lecturerId: c.lecturerId,
+      lecturerName: c.lecturer.name
     }));
   }
 
   async getStudentCourses(studentId: string): Promise<CourseDTO[]> {
-    const enrollments = await this.prisma.courseEnrollment.findMany({where: {studentId}, include: {course: {include: {lecturer: true}}}})
+    const enrollments = await this.prisma.courseEnrollment.findMany({where: {studentId}, include: {course: {include: {lecturer: {select: { name: true }}}}}})
 
     return enrollments.map(e => ({
       id: e.course.id,
       courseName: e.course.courseName,
       courseCode: e.course.courseCode,
-      lecturerId: e.course.lecturerId
+      lecturerId: e.course.lecturerId,
+      lecturerName: e.course.lecturer.name
     }))
   }
 

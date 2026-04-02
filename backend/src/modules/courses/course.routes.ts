@@ -3,7 +3,7 @@ import { authMiddleware } from '../../middlewares/auth.middleware.js';
 import { roleMiddleware } from '../../middlewares/role.middleware.js';
 import { CourseController } from './course.controller.js';
 import { CourseService } from './course.service.js';
-import { Role } from '../../../generated/prisma/client.js';
+import { Role } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 
 const courseRouter = Router();

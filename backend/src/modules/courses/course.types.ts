@@ -8,6 +8,7 @@ export interface CourseDTO {
   courseName: string;
   courseCode: string;
   lecturerId: string;
+  lecturerName: string | null;
 }
 
 export interface EnrollmentDTO {

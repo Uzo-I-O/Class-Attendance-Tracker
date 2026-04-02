@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { prisma } from '../../lib/prisma.js';
+import { loginSchema, registerSchema } from './auth.validation.js';
 
 export class AuthController {
   constructor(private readonly authService: AuthService = new AuthService(prisma)) {}

@@ -4,8 +4,8 @@ export type RegisterInput = {
   name?: string | null;
   password: string;
   role: 'STUDENT' | 'LECTURER';
-  studentId?: string | null;
-  staffId?: string | null;
+  studentId?: string | null | undefined;
+  staffId?: string | null | undefined;
 };
 
 export type LoginInput = { identifier: string; password: string };
