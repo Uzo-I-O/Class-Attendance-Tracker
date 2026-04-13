@@ -72,7 +72,7 @@ class AuthApi {
     required String password,
   }) async {
     final response = await _apiClient.post('/auth/login', {
-      'studentId': studentId,
+      'identifier': studentId,
       'password': password,
     });
 
@@ -87,7 +87,7 @@ class AuthApi {
     required String password,
   }) async {
     final response = await _apiClient.post('/auth/login', {
-      'staffId': staffId,
+      'identifier': staffId,
       'password': password,
     });
 

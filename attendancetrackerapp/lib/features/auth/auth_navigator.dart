@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
 
-class AuthNavigator extends StatelessWidget {
-  const AuthNavigator({super.key});
+// class AuthNavigator extends StatelessWidget {
+//   const AuthNavigator({super.key});
 
-  @override
-  Widget build (BuildContext context) {
-    return Navigator(
-      onGenerateRoute: (settings) {
-        return MaterialPageRoute(builder: (context) => const LoginScreen());
-      }
-    );
-  }
-}
+//   @override
+//   Widget build (BuildContext context) {
+//     return Navigator(
+//       onGenerateRoute: (settings) {
+//         return MaterialPageRoute(builder: (context) => const LoginScreen());
+//       }
+//     );
+//   }
+// }

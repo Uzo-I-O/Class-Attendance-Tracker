@@ -24,7 +24,7 @@ export class AttendanceService {
   async createSession(lecturerId: string, input: CreateAttendanceSessionInput) {
     const { courseId, latitude, longitude, durationMinutes } = input;
 
-    const courseExists = await this.prisma.course.findFirst({ where: { courseId: courseId}});
+    const courseExists = await this.prisma.course.findFirst({ where: { id: courseId}});
     if (!courseExists) {
         throw new Error('Course not found');
     };

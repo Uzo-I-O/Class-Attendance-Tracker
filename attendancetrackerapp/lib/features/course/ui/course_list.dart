@@ -9,8 +9,9 @@ class CourseList extends StatelessWidget {
   final List<Course> courses;
   final List<Course> enrolledCourses;
   final Function(String) onEnroll;
+  final String? enrollingCourseId;
 
-  const CourseList({super.key, required this.courses, required this.enrolledCourses, required this.onEnroll});
+  const CourseList({super.key, required this.courses, required this.enrolledCourses, required this.onEnroll, required this.enrollingCourseId});
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +27,23 @@ class CourseList extends StatelessWidget {
         // 1. Check if the student is already enrolled in this specific course
         final bool isEnrolled = enrolledCourses.any((e) => e.id == course.id);
 
-        // 2. Watch ONLY for loading status of THIS specific course
-        final bool isThisCourseLoading = context.select<CourseProvider, bool>(
-          (p) => p.state.status == CourseStatus.enrolling &&
-                 p.state.lastActionCourseId == course.id
-        );
+        final bool isThisCourseLoading = enrollingCourseId == course.id;
 
         return CourseCard(course: course, isEnrolled: isEnrolled, isLoading: isThisCourseLoading, onEnroll: () => onEnroll(course.id));
+
+
+        // 2. Watch ONLY for loading status of THIS specific course
+        // return Builder(
+        //   builder: (innerContext) {
+        //     final bool isThisCourseLoading = innerContext.select<CourseProvider, bool>(
+        //         (p) => p.state.status == CourseStatus.enrolling &&
+        //           p.state.lastActionCourseId == course.id
+        //     );
+
+        //     return CourseCard(course: course, isEnrolled: isEnrolled, isLoading: isThisCourseLoading, onEnroll: () => onEnroll(course.id));
+        //   }
+        //);
+        
       }
     );
   }

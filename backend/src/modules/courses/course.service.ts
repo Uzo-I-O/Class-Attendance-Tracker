@@ -30,8 +30,42 @@ export class CourseService {
         id: course.id,
         courseCode: course.courseCode,
         courseName: course.courseName,
+        lecturerId: course.lecturerId, // This is recently added
         lecturerName: course.lecturer.name
     };
+  }
+
+  async getLecturerCourses(lecturerId: string) {
+    return await this.prisma.course.findMany({
+      where: {lecturerId},
+      select: {
+        id: true,
+        courseCode: true,
+        courseName: true,
+        lecturerId: true,
+        _count: {
+          select: {enrollment: true}
+        }
+      },
+      orderBy: {courseName: 'asc'}
+    })
+  }
+
+  async getSessionsByCourse(courseId: string, lecturerId: string) {
+    // We include lecturerId to ensure a lecturer can't peek at another's sessions
+    return await this.prisma.attendanceSession.findMany({
+      where: {courseId, lecturerId},
+      select: {
+        id: true,
+        courseId: true,
+        pin: true,
+        expiresAt: true,
+        isActive: true,
+        latitude: true,
+        longitude: true
+      },
+      orderBy: {expiresAt: 'desc'}
+    })
   }
 
   async getAllCourses(): Promise<CourseDTO[]> {

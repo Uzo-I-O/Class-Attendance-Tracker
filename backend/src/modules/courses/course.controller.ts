@@ -47,4 +47,18 @@ export class CourseController {
         await this.courseService.withdrawStudent(studentId, courseId);
         res.status(204).send();
     }
+
+    async getOwnedCourses(req: Request, res: Response) {
+        const lecturerId = req.user!.id;
+        const courses = await this.courseService.getLecturerCourses(lecturerId);
+        res.status(200).json(courses);
+    }
+
+    async getCourseSessions(req: Request, res: Response) {
+        const lecturerId = req.user!.id;
+        const {courseId} = req.params;
+        if (typeof courseId !== "string" || !courseId) return res.status(400).json({ message: "Invalid courseId" });
+        const sessions = await this.courseService.getSessionsByCourse(courseId, lecturerId);
+        res.status(200).json(sessions);
+    }
 }

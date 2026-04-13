@@ -34,10 +34,12 @@ export class AuthService {
         studentId: role === 'STUDENT' ? studentId! : null, 
         staffId: role === 'LECTURER' ? staffId! : null 
       },
-      select: { id: true, email: true, role: true, studentId: true, staffId: true }
+      select: { id: true, email: true, name: true, role: true, studentId: true, staffId: true }
     });
 
-    return { user, message: 'User registered successfully' };
+    const token = generateToken({id: user.id, role: user.role});
+
+    return { token, user, message: 'User registered successfully' };
   }
 
   async getCurrentUser(userId: string) {
@@ -67,6 +69,6 @@ export class AuthService {
 
     const token = generateToken({ id: user.id, role: user.role });
 
-    return { token, user: { id: user.id, email: user.email, role: user.role } };
+    return { token, user: { id: user.id, email: user.email, name: user.name, role: user.role } };
   }
 }

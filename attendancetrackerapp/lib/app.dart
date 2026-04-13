@@ -1,12 +1,13 @@
-import 'package:attendancetrackerapp/features/auth/auth_navigator.dart';
+import 'package:attendancetrackerapp/features/attendance/ui/student_attendance_entry_screen.dart';
 import 'package:attendancetrackerapp/features/auth/auth_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_state.dart';
 import 'package:attendancetrackerapp/features/auth/ui/auth_errorscreen.dart';
-import 'package:attendancetrackerapp/features/lecturer/lecturer_navigator.dart';
-import 'package:attendancetrackerapp/features/student/student_navigator.dart';
+import 'package:attendancetrackerapp/features/auth/ui/auth_screen.dart';
+import 'package:attendancetrackerapp/features/course/ui/course_discovery_screen.dart';
+import 'package:attendancetrackerapp/features/course/ui/student_courses_screen.dart';
+import 'package:attendancetrackerapp/features/lecturer/ui/lecturer_courses_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:splashscreen/splashscreen.dart';
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -19,8 +20,28 @@ class MainApp extends StatelessWidget {
 
     return MaterialApp(
       title: 'Attendance Tracker',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+      // This is the "Root" of your app
       home: _getHomeWidget(authState),
+
+      // Define named routes to support your Navigator.pushNamed calls
+      routes: {
+        'auth': (context) => const AuthScreen(),
+        'courses/enrolled': (context) => const StudentCoursesScreen(),
+        'courses/myCourses': (context) => const LecturerCoursesScreen(),
+        'courses/all': (context) => const CourseDiscoveryScreen()
+      },
+
+      // Handle routes that require arguments (like attendance/mark)
+      onGenerateRoute: (settings) {
+        if (settings.name == 'attendance/mark') {
+          final courseId = settings.arguments as String;
+          // Return your Attendance Marking Screen here once created
+          return MaterialPageRoute(builder: (_) => StudentAttendanceEntryScreen(courseId: courseId));
+        }
+        return null;
+      },
     );
   }
 
@@ -32,19 +53,24 @@ class MainApp extends StatelessWidget {
         );
 
       case AuthStatus.unauthenticated:
-        return const AuthNavigator();
+        return const AuthScreen();
 
       case AuthStatus.authenticated:
+      // Role-based routing for the landing page
         if (state.user?.role == 'STUDENT') {
-          return const StudentNavigator();
+          return const StudentCoursesScreen();
         } else if (state.user?.role == 'LECTURER') {
-          return const LecturerNavigator();
+          return const LecturerCoursesScreen();
         } else {
           return const AuthErrorscreen(message: 'Unknown User Role');
         }
 
       case AuthStatus.error:
-        return AuthErrorscreen(message: state.errorMessage ?? 'An unknown error occurred');
+      // If it's a transient error, show error screen; 
+      // if user isn't logged in, stay on AuthScreen
+        return state.isAuthenticated
+            ? AuthErrorscreen(message: state.errorMessage ?? 'An unknown error occurred')
+            : const AuthScreen();
     }
   }
 }

@@ -87,7 +87,8 @@ class _CourseDiscoveryScreenState extends State<CourseDiscoveryScreen> {
               child: CourseList(
                 courses: state.allCourses, 
                 enrolledCourses: state.enrolledCourses, 
-                onEnroll: (courseId) => provider.enrollInCourse(courseId)
+                onEnroll: (courseId) => provider.enrollInCourse(courseId),
+                enrollingCourseId: state.status == CourseStatus.enrolling ? state.lastActionCourseId : null,
               ), 
               onRefresh: () => provider.loadAllCourses()
             )

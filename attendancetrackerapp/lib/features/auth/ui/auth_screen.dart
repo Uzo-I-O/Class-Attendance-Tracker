@@ -56,7 +56,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_selectedRole == 'STUDENT') {
         Navigator.pushReplacementNamed(context, 'courses/enrolled');
       } else {
-        Navigator.pushReplacementNamed(context, '');
+        Navigator.pushReplacementNamed(context, 'courses/myCourses');
       }
     }
   }

@@ -1,10 +1,15 @@
 import 'package:attendancetrackerapp/app.dart';
 import 'package:attendancetrackerapp/core/api/api_client.dart';
+import 'package:attendancetrackerapp/core/services/location_service.dart';
+import 'package:attendancetrackerapp/features/attendance/student_attendance_api.dart';
+import 'package:attendancetrackerapp/features/attendance/student_attendance_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_api.dart';
 import 'package:attendancetrackerapp/features/auth/auth_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_storage.dart';
 import 'package:attendancetrackerapp/features/course/course_api.dart';
 import 'package:attendancetrackerapp/features/course/course_provider.dart';
+import 'package:attendancetrackerapp/features/lecturer/attendanceSessions_provider.dart';
+import 'package:attendancetrackerapp/features/lecturer/lecturer_courses_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,34 +18,62 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize dependencies
+  // 1. Initialize Core Services
   final apiClient = ApiClient();
   final authStorage = AuthStorage();
-  final authApi = AuthApi(apiClient);
+  final locationService = LocationService();
 
+  // 2. Initialize APIs
+  final authApi = AuthApi(apiClient);
+  final courseApi = CourseApi(apiClient);
+  final studentAttendanceApi = StudentAttendanceApi(apiClient);
+
+  // 3. Initialize AuthProvider & Restore Session
   final authProvider = AuthProvider(apiClient: apiClient, authApi: authApi, authStorage: authStorage);
 
-  // 2. Restore the session immediately
+  // Restore the session immediately
   await authProvider.restoreSession();
 
   runApp(
     MultiProvider(
       providers: [
+        // --- LAYER 1: DATA SERVICES (Stateless) ---
         // Make apiClient available to other providers via context
         Provider<ApiClient>.value(value: apiClient),
+        Provider<LocationService>.value(value: locationService,),
+        Provider<CourseApi>.value(value: courseApi,),
+        Provider<StudentAttendanceApi>.value(value: studentAttendanceApi,),
 
+        // --- LAYER 2: AUTH STATE (The Root of other states) ---
         // Provide the already-initialized authProvider
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
 
         // Add the CourseProvider
+        // CourseProvider needs AuthProvider to handle auto-reset on logout
         ChangeNotifierProxyProvider<AuthProvider, CourseProvider>(
           create: (context) => CourseProvider(
-            courseApi: CourseApi(context.read<ApiClient>()), 
-            authProvider: context.read<AuthProvider>()), 
-          update: (context, auth, previous) {
-            // This ensures that if AuthProvider changes (login/logout), 
-            // CourseProvider gets the updated auth reference.
-            return CourseProvider(courseApi: CourseApi(context.read<ApiClient>()), authProvider: auth);
-          }
+            courseApi: courseApi,  //Former AI gave me this: CourseApi(context.read<ApiClient>()), 
+            authProvider: authProvider), //context.read<AuthProvider>()), 
+          update: (context, auth, previous) => CourseProvider(courseApi: courseApi, authProvider: auth)
+          // {
+          //   // This ensures that if AuthProvider changes (login/logout), 
+          //   // CourseProvider gets the updated auth reference.
+          //   return CourseProvider(courseApi: CourseApi(context.read<ApiClient>()), authProvider: auth);
+          // }
+        ),
+
+        // Lecturer Dashboard Providers
+        ChangeNotifierProvider(
+          create: (context) => LecturerCoursesProvider(courseApi)
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => AttendanceSessionsProvider(courseApi, locationService)
+        ),
+
+        // Student Attendance Interaction Provider
+        ChangeNotifierProvider(
+          create: (context) => StudentAttendanceProvider(attendanceApi: studentAttendanceApi, locationService: locationService)
         )
       ],
       child: const MainApp(),

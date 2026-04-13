@@ -15,6 +15,8 @@ courseRouter.post('/',
     roleMiddleware(Role.LECTURER), 
     courseController.createCourse.bind(courseController)
 );
+courseRouter.get('/myCourses', authMiddleware, roleMiddleware(Role.LECTURER), courseController.getOwnedCourses.bind(courseController));
+courseRouter.get('/:courseId/sessions', authMiddleware, roleMiddleware(Role.LECTURER), courseController.getCourseSessions.bind(courseController));
 
 courseRouter.get('/all', authMiddleware, courseController.getAllCourses.bind(courseController));
 courseRouter.get('/enrolled', authMiddleware, roleMiddleware(Role.STUDENT), courseController.getStudentCourses.bind(courseController));

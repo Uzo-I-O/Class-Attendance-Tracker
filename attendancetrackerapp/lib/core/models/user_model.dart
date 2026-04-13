@@ -4,9 +4,9 @@ class User {final String id; final String role; final String name;
   
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'],
-      role: json['role'],
-      name: json['name']
+      id: json['id'] as String, //AI told me to add 'as String' to these 3
+      role: json['role'] as String,
+      name: json['name'] as String
     );
   }
 }
