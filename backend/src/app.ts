@@ -8,7 +8,7 @@ import attendanceRouter from './modules/attendance/attendance.routes.js';
 const app = express();
 
 //AI is making me add this line
-app.use(cors({origin:['http://localhost:52684'], credentials: true}));
+app.use(cors({origin:['http://localhost:54321'], credentials: true}));
 
 app.use(express.json());
 

@@ -19,6 +19,7 @@ courseRouter.post('/',
     roleMiddleware(Role.LECTURER), 
     courseController.createCourse.bind(courseController)
 );
+courseRouter.delete('/:courseId', authMiddleware, roleMiddleware(Role.LECTURER), courseController.deleteCourse.bind(courseController));
 courseRouter.get('/myCourses', authMiddleware, roleMiddleware(Role.LECTURER), courseController.getOwnedCourses.bind(courseController));
 courseRouter.get('/:courseId/sessions', authMiddleware, roleMiddleware(Role.LECTURER), courseController.getCourseSessions.bind(courseController));
 

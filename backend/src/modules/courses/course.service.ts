@@ -112,4 +112,32 @@ export class CourseService {
   async withdrawStudent(studentId: string, courseId: string): Promise<void> {
       await this.prisma.courseEnrollment.delete({where: {courseId_studentId: {courseId, studentId}}});
   }
+
+  async deleteCourse(courseId: string, lecturerId: string) {
+    // 1. Verify ownership first
+    const course = await this.prisma.course.findUnique({
+      where: {id: courseId},
+      select: {lecturerId: true}
+    });
+
+    if (!course) throw new Error('Course not found');
+    if (course.lecturerId !== lecturerId) {
+      throw new Error("Unauthorized: You do not own this course");
+    }
+
+    // 2. Perform deletion in a transaction to handle foreign key constraints
+    return await this.prisma.$transaction(async (tx) => {
+      // A. Delete Attendance Records first (they depend on Sessions)
+      await tx.attendanceRecord.deleteMany({where: {courseId: courseId}})
+
+      // B. Delete Attendance Sessions
+      await tx.attendanceSession.deleteMany({where: {courseId: courseId}})
+
+      // C. Delete Course Enrollments
+      await tx.courseEnrollment.deleteMany({where: {courseId: courseId}})
+
+      // D. Finally, delete the Course
+      await tx.course.delete({where: {id: courseId}})
+    })
+  }
 }

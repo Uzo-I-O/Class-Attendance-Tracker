@@ -47,4 +47,23 @@ class LecturerCoursesProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+    Future<bool> deleteCourse(String courseId) async {
+      _isLoading = true;
+      notifyListeners();
+
+      try {
+        await _courseApi.deleteCourse(courseId);
+        // Remove from local list so UI updates without a refresh
+        _courses.removeWhere((course) => course.id == courseId);
+        return true;
+      } catch (e) {
+        _errorMessage = e.toString();
+        return false;
+      } finally {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
+
 }

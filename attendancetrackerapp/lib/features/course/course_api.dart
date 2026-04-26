@@ -77,4 +77,8 @@ class CourseApi {
   Future<void> withdrawFromCourse(String courseId) async {
     await _apiClient.delete('/courses/$courseId/enroll');
   }
+
+  Future<void> deleteCourse(String courseId) async {
+    await _apiClient.delete('/courses/$courseId');
+  }
 }

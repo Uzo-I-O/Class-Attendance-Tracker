@@ -1,5 +1,6 @@
 import 'package:attendancetrackerapp/core/models/course_model.dart';
 import 'package:attendancetrackerapp/features/lecturer/attendanceSessions_provider.dart';
+import 'package:attendancetrackerapp/features/lecturer/lecturer_courses_provider.dart';
 import 'package:attendancetrackerapp/features/lecturer/ui/attendance_session_card.dart';
 import 'package:attendancetrackerapp/features/lecturer/ui/create_session_modal.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,10 @@ class _LecturerCourseDetailsScreenState extends State<LecturerCourseDetailsScree
                 }
               );
             }, 
+          ),
+          IconButton(
+            onPressed: () => _handleDelete(context), 
+            icon: const Icon(Icons.delete_outline, color: Colors.red,)
           )
         ],
       ),
@@ -118,5 +123,38 @@ class _LecturerCourseDetailsScreenState extends State<LecturerCourseDetailsScree
       isScrollControlled: true,
       builder: (_) => CreateSessionModal(courseId: widget.course.id)
     );
+  }
+
+  void _handleDelete(BuildContext context) async {
+    // 1. Show confirmation dialog
+    final confirm = await showDialog<bool>(
+      context: context, 
+      builder: (ctx) => AlertDialog(
+        title: const Text("Delete Course?"),
+        content: const Text("This will permanently delete all attendance history and student enrollments. This action cannot be undone."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false), 
+            child: const Text('Cancel')
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true), 
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete Course', style: TextStyle(color: Colors.white),)
+          )
+        ],
+      )
+    ); 
+    if (confirm == true) {
+      final success = await context.read<LecturerCoursesProvider>().deleteCourse(widget.course.id);
+
+      if (success && context.mounted) {
+        // 2. Navigate back to the course list
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Course deleted successfully"))
+        );
+      }
+    }
   }
 }

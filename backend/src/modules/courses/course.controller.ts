@@ -48,6 +48,18 @@ export class CourseController {
         res.status(204).send();
     }
 
+    async deleteCourse(req: Request, res: Response) {
+        try {
+            const lecturerId = req.user!.id;
+            const { courseId } = req.params;
+            if (typeof courseId !== "string" || !courseId) return res.status(400).json({ message: "Invalid courseId"});
+            await this.courseService.deleteCourse(courseId, lecturerId);
+            res.status(204).send(); // 204 No Content is standard for successful deletion
+        } catch (error: any) {
+            res.status(error.message.includes('Unauthorized') ? 403 : 400).json({error: error.message});
+        }
+    }
+
     async getOwnedCourses(req: Request, res: Response) {
         const lecturerId = req.user!.id;
         const courses = await this.courseService.getLecturerCourses(lecturerId);
