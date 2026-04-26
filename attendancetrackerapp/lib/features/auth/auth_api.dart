@@ -1,5 +1,6 @@
 import 'package:attendancetrackerapp/core/api/api_client.dart';
 import 'package:attendancetrackerapp/core/models/user_model.dart';
+import 'package:flutter/cupertino.dart';
 
 /// DTO used internally between AuthApi and AuthProvider
 class AuthResponse {
@@ -95,5 +96,18 @@ class AuthApi {
       token: response['token'],
       user: User.fromJson(response['user']),
     );
+  }
+
+  Future<void> logout() async {
+    try {
+      // This uses your existing apiClient. 
+      // Since the route has 'protect', the apiClient will automatically 
+      // send the Bearer token in the headers.
+      await _apiClient.post('/auth/logout', {});
+    } catch (e) {
+      // We log the error but don't necessarily throw it, 
+      // because we want the user to be logged out locally regardless.
+      debugPrint("Backend logout failed: $e");
+    }
   }
 }

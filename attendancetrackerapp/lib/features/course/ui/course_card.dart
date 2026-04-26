@@ -38,7 +38,7 @@ class CourseCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.person, size: 16, color: Colors.blue,),
                       const SizedBox(width: 4,),
-                      Text("Lecturer: ${course.lecturerId}"),
+                      Text("Lecturer: ${course.lecturerStaffId ?? course.lecturerName ?? 'Unknown'}"),
                     ],
                   )
                 ],

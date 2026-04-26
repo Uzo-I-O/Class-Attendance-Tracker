@@ -1,3 +1,4 @@
+import 'package:attendancetrackerapp/features/auth/auth_provider.dart';
 import 'package:attendancetrackerapp/features/course/course_provider.dart';
 import 'package:attendancetrackerapp/features/course/course_state.dart';
 import 'package:attendancetrackerapp/features/course/ui/student_course_list.dart';
@@ -30,9 +31,29 @@ class StudentCoursesScreen extends StatefulWidget {
       return Scaffold(
         appBar: AppBar(
           title: const Text('My Courses'),
+          leading: IconButton(
+            onPressed: () => _showLogoutDialog(context), 
+            icon: const Icon(Icons.logout, color: Colors.redAccent,)
+          ),
+          // OPTIONAL: You could also put the "Add" button here as an alternative to the FAB
+          actions: [
+            IconButton(
+              onPressed: () => Navigator.pushNamed(context, 'courses/all'), 
+              icon: const Icon(Icons.search),
+              tooltip: 'Browse All Courses',
+            )
+          ],
           elevation: 0,
         ),
         body: _buildBody(context, state, provider),
+
+        // ADDED: The Floating Action Button for easy discovery
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => Navigator.pushNamed(context, 'courses/all'), 
+          label: const Text('Enroll'),
+          icon: const Icon(Icons.add),
+          backgroundColor: Colors.blue,
+        ),
       );
     }
 
@@ -103,4 +124,28 @@ class StudentCoursesScreen extends StatefulWidget {
         ), 
       );
     }
+
+    void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context, 
+      builder: (context) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context), 
+            child: const Text('Cancel')
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              Navigator.pop(context); // Close dialog
+              context.read<AuthProvider>().logout();
+            }, 
+            child: const Text('Logout', style: TextStyle(color: Colors.white),)
+          )
+        ],
+      )
+    );
+  }
   }

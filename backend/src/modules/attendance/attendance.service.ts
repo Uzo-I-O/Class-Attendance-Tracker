@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client/extension";
+import { PrismaClient } from '@prisma/client';
 import { generatePin } from "../../utils/pin.js";
 import { calculateDistance } from "../../utils/distance.js";
 
@@ -129,5 +129,51 @@ export class AttendanceService {
         throw new Error('No active attendance session found for this course');
     }
     return session;
+  }
+
+  async getSessionRecords(lecturerId: string, sessionId: string) {
+    // 1. Find the session and verify it belongs to this lecturer
+    const session = await this.prisma.attendanceSession.findUnique({
+        where: {id: sessionId},
+        include: {course: true}
+    });
+
+    if (!session) {
+        throw new Error('Attendance session not found');
+    }
+
+    // 2. Security Check: Is this lecturer the owner?
+    if (session.lecturerId !== lecturerId) {
+        throw new Error('Unauthorized: You do not have permission to view these records');
+    }
+
+    // 2. Fetch records with Student details (name and studentId)
+    const records = await this.prisma.attendanceRecord.findMany({
+        where: {sessionId: sessionId},
+        include: {
+            student: {
+                select: {
+                    name: true,
+                    studentId: true,
+                    email: true
+                }
+            }
+        },
+        orderBy: {createdAt: 'asc'}
+    });
+
+    return {
+        courseName: session.course.courseName,
+        courseCode: session.course.courseCode,
+        expiresAt: session.expiresAt,
+        records: records.map(r => ({
+            id: r.id,
+            studentName: r.student.name,
+            studentRegId: r.student.studentId,
+            time: r.createdAt,
+            distance: r.distance,
+            flagged: r.flagged
+        }))
+    };
   }
 }

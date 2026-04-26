@@ -13,4 +13,12 @@ authRouter.post('/login', authController.login.bind(authController));
 
 authRouter.get('/me', authMiddleware, authController.me.bind(authController)); // Protected route to get current user info
 
+authRouter.post('/logout', authMiddleware, async(req, res) => {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (token) {
+        await prisma.blacklistedToken.create({data: {token}})
+    }
+    res.status(200).json({status: 'success', message: 'Logged out'})
+});
+
 export default authRouter;

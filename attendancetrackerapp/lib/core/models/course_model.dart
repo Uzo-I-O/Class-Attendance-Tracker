@@ -4,9 +4,10 @@ class Course{
   final String courseName;
   final String lecturerId;
   final String? lecturerName;
+  final String? lecturerStaffId;
   final int? studentCount;
 
-  Course({required this.id, required this.courseCode, required this.courseName, required this.lecturerId, this.lecturerName, this.studentCount});
+  Course({required this.id, required this.courseCode, required this.courseName, required this.lecturerId, this.lecturerName, this.lecturerStaffId, this.studentCount});
 
   factory Course.fromJson(Map<String, dynamic> json) {
     final countMap = json['_count'] as Map<String, dynamic>?;
@@ -19,6 +20,7 @@ class Course{
       courseName: json['courseName'] as String,
       lecturerId: json['lecturerId'] as String,
       lecturerName: json['lecturerName'] as String?,
+      lecturerStaffId: json['lecturerStaffId'] as String?,
       studentCount: countFromMap ?? countDirect
         //Former code for 'studentCount'
             //(json['_count'] is Map)

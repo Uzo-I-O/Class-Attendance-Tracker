@@ -36,4 +36,18 @@ export class AttendanceController {
             res.status(400).json({error: error.message});
         }
     }
+
+    async getRecordsBySession(req: Request, res: Response) {
+        try {
+            const lecturerId = req.user!.id;
+            const { sessionId } = req.params;
+            if (typeof sessionId !== "string" || !sessionId) return res.status(400).json({ message: "Invalid sessionId" });
+            const result = await this.attendanceService.getSessionRecords(lecturerId, sessionId);
+            res.status(200).json(result)
+        } catch (error: any) {
+            // Return 403 for unauthorized, 400 for other errors
+            const status = error.message.includes('Unauthorized') ? 403 : 400;
+            res.status(status).json({error: error.message});
+        }
+    }
 }

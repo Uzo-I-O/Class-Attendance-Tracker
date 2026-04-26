@@ -77,10 +77,25 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void logout() async {
-    await _authStorage.deleteToken();
-    _apiClient.clearToken();
-    _state = AuthState.unauthenticated();
-    notifyListeners();
+    try {
+      // 1. (Optional) Call backend logout if you implemented the blacklist
+      await _authApi.logout(); 
+
+      // 2. Clear local storage (removes the JWT from disk)
+      await _authStorage.deleteToken();
+
+      // 3. Clear the ApiClient (removes the JWT from memory/headers)
+      _apiClient.clearToken();
+
+      // 4. Update state (This triggers MainApp's build and swaps the UI to AuthScreen)
+      _state = AuthState.unauthenticated();
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Logout Error: $e");
+      // Even if the API call fails, we still clear local state
+      _state = AuthState.unauthenticated();
+      notifyListeners();
+    }
   }
 
   Future<void> _performAuthAction(Future<AuthResponse> Function() action) async {

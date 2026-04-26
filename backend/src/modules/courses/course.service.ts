@@ -69,14 +69,15 @@ export class CourseService {
   }
 
   async getAllCourses(): Promise<CourseDTO[]> {
-    const courses = await this.prisma.course.findMany({ include: {lecturer: {select: {name: true}}}});
+    const courses = await this.prisma.course.findMany({ include: {lecturer: {select: {name: true, staffId: true}}}});
 
     return courses.map(c => ({
       id: c.id,
       courseCode: c.courseCode,
       courseName: c.courseName,
       lecturerId: c.lecturerId,
-      lecturerName: c.lecturer.name
+      lecturerName: c.lecturer.name,
+      lecturerStaffId: c.lecturer.staffId
     }));
   }
 

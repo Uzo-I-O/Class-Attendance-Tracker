@@ -25,7 +25,25 @@ class _LecturerCourseDetailsScreenState extends State<LecturerCourseDetailsScree
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.course.courseCode),),
+      appBar: AppBar(
+        title: Text(widget.course.courseCode),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.people_alt_outlined),
+            tooltip: "Enrolled Students",
+            onPressed: () {
+              Navigator.pushNamed(
+                context, 
+                'lecturer/course/students',
+                arguments: {
+                  'courseId': widget.course.id,
+                  'courseName': widget.course.courseName
+                }
+              );
+            }, 
+          )
+        ],
+      ),
       body: Column(
         children: [
           _buildCourseHeader(),
@@ -68,7 +86,29 @@ class _LecturerCourseDetailsScreenState extends State<LecturerCourseDetailsScree
 
     return ListView.builder(
       itemCount: provider.sessions.length,
-      itemBuilder: (context, index) => AttendanceSessionCard(session: provider.sessions[index])
+      itemBuilder: (context, index) {
+        // 1. Reference the current session
+        final session = provider.sessions[index];
+
+        // 2. Make the card tappable
+        return InkWell(
+          onTap: () {
+            // 3. Navigate and pass data
+            Navigator.pushNamed(
+              context, 
+              'attendance/records',
+              // "/attendance/sessions/$sessionId/records",
+              arguments: {
+                'sessionId': session.id,
+                'courseName': widget.course.courseName,
+                'sessionDate': session.expiresAt
+              }
+            );
+          },
+          child: AttendanceSessionCard(session: session),
+        );
+      }
+      // => AttendanceSessionCard(session: provider.sessions[index])
     );
   }
 

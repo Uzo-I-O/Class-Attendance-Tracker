@@ -1,6 +1,9 @@
 import 'package:attendancetrackerapp/app.dart';
 import 'package:attendancetrackerapp/core/api/api_client.dart';
 import 'package:attendancetrackerapp/core/services/location_service.dart';
+import 'package:attendancetrackerapp/features/attendance/attendanceRecords_provider.dart';
+import 'package:attendancetrackerapp/features/attendance/attendance_api.dart';
+import 'package:attendancetrackerapp/features/attendance/coursestudents_provider.dart';
 import 'package:attendancetrackerapp/features/attendance/student_attendance_api.dart';
 import 'package:attendancetrackerapp/features/attendance/student_attendance_provider.dart';
 import 'package:attendancetrackerapp/features/auth/auth_api.dart';
@@ -27,6 +30,7 @@ void main() async {
   final authApi = AuthApi(apiClient);
   final courseApi = CourseApi(apiClient);
   final studentAttendanceApi = StudentAttendanceApi(apiClient);
+  final attendanceApi = AttendanceApi(apiClient);
 
   // 3. Initialize AuthProvider & Restore Session
   final authProvider = AuthProvider(apiClient: apiClient, authApi: authApi, authStorage: authStorage);
@@ -43,6 +47,7 @@ void main() async {
         Provider<LocationService>.value(value: locationService,),
         Provider<CourseApi>.value(value: courseApi,),
         Provider<StudentAttendanceApi>.value(value: studentAttendanceApi,),
+        Provider<AttendanceApi>.value(value: attendanceApi),
 
         // --- LAYER 2: AUTH STATE (The Root of other states) ---
         // Provide the already-initialized authProvider
@@ -74,6 +79,14 @@ void main() async {
         // Student Attendance Interaction Provider
         ChangeNotifierProvider(
           create: (context) => StudentAttendanceProvider(attendanceApi: studentAttendanceApi, locationService: locationService)
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => AttendanceRecordsProvider(attendanceApi)
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => CourseStudentsProvider(attendanceApi)
         )
       ],
       child: const MainApp(),

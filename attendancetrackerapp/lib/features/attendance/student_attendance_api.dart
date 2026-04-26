@@ -9,14 +9,16 @@ class StudentAttendanceApi {
 
   Future<AttendanceSession?> fetchActiveSession(String courseId) async {
     final response = await _apiClient.get("/attendance/$courseId/session/active");
-    if (response == null || response['session'] == null) {
-      return null;
-    }
-    return AttendanceSession.fromJson(response['session']);
+    if (response == null) return null;
+    return AttendanceSession.fromJson(response as Map<String, dynamic>);
+    // if (response == null || response['session'] == null) {
+    //   return null;
+    // }
+    // return AttendanceSession.fromJson(response['session']);
   }
 
   Future<AttendanceResult> markAttendance({required String courseId, required String pin, required double latitude, required double longitude}) async {
-    final response = await _apiClient.post('attendance/mark', {
+    final response = await _apiClient.post('/attendance/mark', {
       'courseId': courseId,
       'pin': pin,
       'latitude': latitude,

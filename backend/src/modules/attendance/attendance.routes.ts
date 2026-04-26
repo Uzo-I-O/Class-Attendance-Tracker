@@ -14,5 +14,6 @@ attendanceRouter.post('/session', authMiddleware, roleMiddleware(Role.LECTURER),
 attendanceRouter.post('/mark', authMiddleware, roleMiddleware(Role.STUDENT), attendanceController.enterAttendance.bind(attendanceController));
 
 attendanceRouter.get('/:courseId/session/active', authMiddleware, attendanceController.getSession.bind(attendanceController));
+attendanceRouter.get('/sessions/:sessionId/records', authMiddleware, roleMiddleware(Role.LECTURER), attendanceController.getRecordsBySession.bind(attendanceController));
 
 export default attendanceRouter;
