@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  role      Role
+  studentId String?  @unique
+  staffId   String?  @unique
+  email     String?  @unique
+  password  String
+  courses   Course[] @relation("LecturerCourses")
+  enrollment  CourseEnrollment[]
+  // the line below is new:
+  attendanceRecords AttendanceRecord[]
+}
+
+model Course {
+  id          String @id @default(uuid())
+  courseCode  String
+  courseName  String
+  lecturerId  String
+  lecturer    User   @relation("LecturerCourses", fields: [lecturerId], references: [id])
+  enrollment  CourseEnrollment[]
+  // the line below is new:
+  attendanceSessions  AttendanceSession[]
+}
+
+model AttendanceSession {
+  id          String   @id @default(uuid())
+  courseId    String
+  // the line below is new:
+  course      Course  @relation(fields: [courseId], references: [id])
+  lecturerId  String
+  expiresAt   DateTime
+  latitude    Float
+  longitude   Float
+  isActive    Boolean
+  pin         String
+}
+
+model AttendanceRecord {
+  id         String   @id @default(uuid())
+  courseId   String
+  sessionId  String
+  studentId  String
+  // the line below is new:
+  student    User     @relation(fields: [studentId], references: [id])
+  createdAt  DateTime @default(now())
+  distance   Float
+  flagged    Boolean
+}
+
+model CourseEnrollment {
+  id         String   @id @default(uuid())
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id])
+  studentId  String
+  student    User     @relation(fields: [studentId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([courseId, studentId])
+}
+
+model BlacklistedToken {
+  id         String   @id @default(uuid())
+  token      String   @unique
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  STUDENT
+  LECTURER
+}
+
