@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "buildCommand": "echo 'already built'",
+  "outputDirectory": "build/web",
+  "installCommand": "echo 'no install needed'"
+}
