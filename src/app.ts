@@ -8,7 +8,7 @@ import attendanceRouter from './modules/attendance/attendance.routes.js';
 const app = express();
 
 //AI is making me add this line
-app.use(cors({origin:['https://class-attendance-tracker-one.vercel.app/'], credentials: true}));
+app.use(cors({origin:['https://class-attendance-tracker-one.vercel.app'], credentials: true}));
 
 app.use(express.json());
 
