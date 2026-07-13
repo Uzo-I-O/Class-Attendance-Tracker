@@ -12,6 +12,14 @@ app.use(cors({origin:['https://class-attendance-tracker-one.vercel.app'], creden
 
 app.use(express.json());
 
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', message: 'Attendance Tracker API is running' });
+});
+
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
 // Register auth routes
 app.use('/auth', authRouter);
 app.use('/courses', courseRouter);
