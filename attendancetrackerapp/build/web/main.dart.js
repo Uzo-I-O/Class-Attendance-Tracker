@@ -39952,7 +39952,7 @@ hU(a,b,c){return this.adD(a,b,c)},
 k_(a,b){return this.hU(a,b,null)},
 adD(a3,a4,a5){var s=0,r=A.L(t.z),q,p=2,o=[],n=this,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2
 var $async$hU=A.M(function(a6,a7){if(a6===1){o.push(a7)
-s=p}while(true)switch(s){case 0:a=A.hZ("http://localhost:3000"+a4)
+s=p}while(true)switch(s){case 0:a=A.hZ("https://class-attendance-tracker-g2ks.onrender.com"+a4)
 a0=t.N
 a1=A.r(a0,a0)
 a1.m(0,"Content-Type","application/json")
